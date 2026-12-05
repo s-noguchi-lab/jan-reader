@@ -11,8 +11,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <title>JANリーダー</title>
+<script>try{var t=localStorage.getItem('theme');if(t&&t!=='std')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{--bg:#f2f6f7;--card:#fff;--ink:#1b2326;--sub:#66747a;--line:#dde5e8;--ac:#0e6b74;--ac-soft:#e2f0f1;--on:#fff;--ok:#22c55e;--warn:#c27a00}
+/* デザイン（発注メモと同じ12種類。色だけを切り替える。カメラの部分は読み取りやすさのため暗いまま） */
+[data-theme="minimal"]{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--ac:#0071e3;--ac-soft:#e6f1ff}
+[data-theme="wafu"]{--bg:#f4efe4;--card:#fffdf7;--ink:#2b2620;--sub:#7a6f60;--line:#d9cfbb;--ac:#1f3a5f;--ac-soft:#e3eaf3}
+[data-theme="sakura"]{--bg:#fdf4f6;--ink:#4a2a33;--sub:#9a6b77;--line:#f1d3dc;--ac:#b84c70;--ac-soft:#fbe3ea}
+[data-theme="yozakura"]{--bg:#1d1a2e;--card:#26213a;--ink:#f3eaf0;--sub:#b9a9c6;--line:#3a3256;--ac:#f0a6bd;--on:#2a1420;--ac-soft:#3a2a40}
+[data-theme="aizome"]{--bg:#eef2f7;--ink:#14243c;--sub:#5b6b82;--line:#cdd7e5;--ac:#1d3557;--ac-soft:#e1e8f2}
+[data-theme="matcha"]{--bg:#f2f1e6;--card:#fffdf4;--ink:#2f3a22;--sub:#6b7358;--line:#dcdcc6;--ac:#557532;--ac-soft:#e8eedb}
+[data-theme="momiji"]{--bg:#fbf3ea;--ink:#3d2016;--sub:#8a6252;--line:#ecd6c4;--ac:#b0461f;--ac-soft:#f7e3d6}
+[data-theme="lavender"]{--bg:#f6f3fc;--ink:#33294f;--sub:#6b6286;--line:#e3dcf3;--ac:#6f5daa;--ac-soft:#ece7f8}
+[data-theme="marine"]{--bg:#eef7fb;--ink:#0b3b52;--sub:#5a7f90;--line:#cfe5ef;--ac:#0b6e99;--ac-soft:#dff0f7}
+[data-theme="glass"]{--bg:#dfe8fb;--card:rgba(255,255,255,.72);--ink:#22304d;--sub:#56658a;--line:rgba(34,48,77,.13);--ac:#3a67d0;--ac-soft:#e3ebfd}
+[data-theme="as400"]{--bg:#050805;--card:#050805;--ink:#33ff66;--sub:#1fbf4d;--line:#1d5c2c;--ac:#33ff66;--on:#050805;--ac-soft:#0d2a14}
+[data-theme="as400"] body{font-family:"SFMono-Regular",Menlo,"Osaka-Mono","MS Gothic",monospace}
+[data-theme="as400"] *{font-weight:400!important}
+/* 設定のデザイン（普段は畳んでおき、押すと開く） */
+.fold{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left}
+.fold h3{flex:1;margin:0}
+.fold .now{color:var(--sub);font-size:14px}
+.fold .chev{width:20px;height:20px;stroke:var(--sub);fill:none;stroke-width:2;transition:transform .15s}
+.fold[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.thm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.thm[hidden]{display:none}
+.thm button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 4px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px}
+.thm button.on{border:2px solid var(--ac);padding:7px 3px}
+.thm i{display:flex;width:46px;height:18px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
+.thm i b{flex:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -32,7 +59,12 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #frame::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(255,72,72,.85);box-shadow:0 0 6px rgba(255,72,72,.9)}
 #frame.hit::before{border-color:var(--ok)}
 #frame.hit{box-shadow:0 0 0 999px rgba(34,197,94,.28)}
+#camMsg:empty{display:none}
 #camMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:5px 14px;border-radius:99px;white-space:nowrap}
+/* 音の案内：まだ画面に触れていないとき、カメラの左上（ライト・設定と同じ高さ）に出す */
+#sndHint{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:6;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+#sndHint[hidden]{display:none}
+#sndHint svg.i{width:22px;height:22px;color:#ffd54a}
 #camStart{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:12px 22px;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-size:16px;font-weight:700}
 /* ボタン */
 #acts{flex:none;display:flex;gap:10px;padding:12px 12px 6px}
@@ -53,7 +85,7 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .row .tx{flex:1;min-width:0}
 .row b{display:block;font-size:21px;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row small{color:var(--sub);font-size:12.5px;white-space:nowrap}
-.row .ib{flex:none;width:42px;height:42px;border:0;border-radius:10px;background:none;display:flex;align-items:center;justify-content:center;color:#3b4448}
+.row .ib{flex:none;width:42px;height:42px;border:0;border-radius:10px;background:none;display:flex;align-items:center;justify-content:center;color:var(--ink);opacity:.8}
 .row .ib:active{background:var(--ac-soft)}
 .empty{text-align:center;color:var(--sub);padding:36px 16px;font-size:14px;line-height:1.8}
 /* 設定 */
@@ -69,14 +101,14 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sw p{margin:0}
-.tg{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:99px;background:#c9d2d6;padding:0;transition:background .15s}
+.tg{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:99px;background:var(--line);padding:0;transition:background .15s}
 .tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
 .tg.on{background:var(--ac)}
 .tg.on::after{left:23px}
 .seps{display:flex;flex-direction:column;gap:6px}
 .seps button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;text-align:left}
 .seps button.on{border:2px solid var(--ac);background:var(--ac-soft);padding:8px 11px}
-.seps .rd{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b7c3c7;background:#fff}
+.seps .rd{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--sub);background:var(--card)}
 .seps button.on .rd{border-color:var(--ac);box-shadow:inset 0 0 0 3px #fff;background:var(--ac)}
 .seps b{flex:none;min-width:112px;font-size:14px;white-space:nowrap}
 .seps code{flex:1;min-width:0;font:12.5px/1.35 ui-monospace,Menlo,monospace;color:var(--sub);white-space:pre;overflow:hidden;text-overflow:ellipsis}
@@ -97,7 +129,8 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 <div id="camBox">
   <video id="vid" playsinline muted autoplay></video>
   <div id="frame"></div>
-  <div id="camMsg">バーコードを枠に合わせてください</div>
+  <div id="camMsg"></div>
+  <button id="sndHint" hidden aria-label="タップで音オン"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>タップで音オン</button>
   <button id="camStart" hidden>カメラをオンにする</button>
 </div>
 <div id="acts">
@@ -115,11 +148,17 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
   </div>
   <div class="sec sw"><div><h3>カメラ</h3><p>オフにすると読み取りを止めます。オンに戻すと、すぐ読み取りを再開します。</p></div><button class="tg" id="tgCam" aria-label="カメラ"></button></div>
   <div class="sec">
-    <h3>貼り付け方法（コピーするときの区切り）</h3>
-    <p>「すべてコピー」で、JANコードの間に入れる区切りです。どれも発注メモの検索欄に貼り付けると、まとめて追加できます。</p>
-    <div class="seps" id="sepList"></div>
+    <button class="fold" id="sepFold" aria-expanded="false"><h3>貼り付け方法</h3><span class="now" id="sepNow"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div id="sepBody" hidden>
+      <p style="margin-top:10px">「すべてコピー」で、JANコードの間に入れる区切りです。どれも発注メモの検索欄に貼り付けると、まとめて追加できます。</p>
+      <div class="seps" id="sepList"></div>
+    </div>
   </div>
   <div class="sec sw"><div><h3>音</h3><p>読み取ったときに「ピッ」と鳴ります。マナーモード中は鳴りません。</p></div><button class="tg" id="tgSnd" aria-label="音"></button></div>
+  <div class="sec">
+    <button class="fold" id="thmFold" aria-expanded="false"><h3>デザイン</h3><span class="now" id="thmNow"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="thm" id="thmList" hidden></div>
+  </div>
   <div class="sec">
     <div class="sw"><div><h3>共有</h3><p>このアプリのURLを、メールやLINEなどで送ります。受け取った人は、URLを開いて「ホーム画面に追加」すると使えます。</p></div><button class="btn2" id="share">共有する</button></div>
     <div class="appurl"><code id="appUrl"></code><button class="btn2" id="copyUrl">コピー</button></div>
@@ -160,6 +199,7 @@ const joinAll = () => ITEMS.map(x => x.jan).join(sepChar());
 $('#sepList').addEventListener('click', e => { const b = e.target.closest('[data-sep]'); if (!b) return; SET.sep = b.dataset.sep; lsSet('sep', SET.sep); paintSet(); });
 function paintSet() {
   $('#gapSeg').innerHTML = GAPS.map(s => `<button data-gap="${s}" class="${s === SET.gap ? 'on' : ''}">${s}秒</button>`).join('');
+  $('#sepNow').textContent = SEPS.find(s => s.id === SET.sep).name;
   $('#sepList').innerHTML = SEPS.map(s => `<button data-sep="${s.id}" class="${s.id === SET.sep ? 'on' : ''}"><span class="rd"></span><b>${s.name}</b><code>${s.show}</code></button>`).join('');
   $('#tgSnd').classList.toggle('on', SET.snd); $('#tgSnd').setAttribute('aria-pressed', SET.snd);
   $('#tgCam').classList.toggle('on', SET.cam); $('#tgCam').setAttribute('aria-pressed', SET.cam);
@@ -171,8 +211,33 @@ function setCam(on) {
 }
 $('#tgCam').addEventListener('click', () => setCam(!SET.cam));
 $('#gapSeg').addEventListener('click', e => { const b = e.target.closest('[data-gap]'); if (!b) return; SET.gap = +b.dataset.gap; lsSet('readGap', String(SET.gap)); paintSet(); });
-$('#tgSnd').addEventListener('click', () => { SET.snd = !SET.snd; lsSet('snd', SET.snd ? '1' : '0'); paintSet(); if (SET.snd) { unlockAudio(); beep(); } });
-$('#setBtn').addEventListener('click', () => { paintSet(); $('#setPanel').hidden = false; });
+$('#tgSnd').addEventListener('click', () => { SET.snd = !SET.snd; lsSet('snd', SET.snd ? '1' : '0'); paintSet(); if (SET.snd) { unlockAudio(); beep(); } paintSndHint(); });
+/* デザイン（発注メモと同じ12種類。このスマホに保存。設定では普段は畳んでおく） */
+const THEMES = [
+  ['std', '標準', ['#f2f6f7', '#0e6b74', '#fff']], ['minimal', 'ミニマル', ['#f5f5f7', '#0071e3', '#fff']], ['wafu', '和風', ['#f4efe4', '#1f3a5f', '#fffdf7']],
+  ['sakura', '桜', ['#fdf4f6', '#b84c70', '#f4c6d2']], ['yozakura', '夜桜', ['#1d1a2e', '#f0a6bd', '#26213a']], ['aizome', '藍染', ['#eef2f7', '#1d3557', '#fff']],
+  ['matcha', '抹茶', ['#f2f1e6', '#557532', '#fffdf4']], ['momiji', '紅葉', ['#fbf3ea', '#b0461f', '#d99a2b']], ['lavender', 'ラベンダー', ['#f6f3fc', '#6f5daa', '#fff']],
+  ['marine', 'マリン', ['#eef7fb', '#0b6e99', '#fff']], ['glass', 'すりガラス風', ['#dfe8fb', '#3a67d0', '#a98bf0']], ['as400', 'AS400緑', ['#050805', '#33ff66', '#0d2a14']]
+];
+const curTheme = () => document.documentElement.getAttribute('data-theme') || 'std';
+function paintThemes() {
+  $('#thmNow').textContent = (THEMES.find(t => t[0] === curTheme()) || THEMES[0])[1];
+  $('#thmList').innerHTML = THEMES.map(([id, nm, c]) => `<button data-thm="${id}" class="${id === curTheme() ? 'on' : ''}"><i>${c.map(x => `<b style="background:${x}"></b>`).join('')}</i>${nm}</button>`).join('');
+}
+/* 畳んだ項目（貼り付け方法・デザイン）：見出しを押すと開く・閉じる */
+const FOLDS = [['#sepFold', '#sepBody'], ['#thmFold', '#thmList']];
+function closeFolds() { FOLDS.forEach(([b, body]) => { $(body).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }); }
+FOLDS.forEach(([b, body]) => $(b).addEventListener('click', () => {
+  const open = $(body).hidden;
+  $(body).hidden = !open; $(b).setAttribute('aria-expanded', open);
+  if (open) $(body).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}));
+$('#thmList').addEventListener('click', e => {
+  const b = e.target.closest('[data-thm]'); if (!b) return;
+  if (b.dataset.thm === 'std') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', b.dataset.thm);
+  lsSet('theme', b.dataset.thm); paintThemes();
+});
+$('#setBtn').addEventListener('click', () => { paintSet(); paintThemes(); closeFolds(); $('#setPanel').hidden = false; });
 $('#setClose').addEventListener('click', () => { $('#setPanel').hidden = true; });
 $('#setPanel').addEventListener('click', e => { if (e.target.id === 'setPanel') $('#setPanel').hidden = true; });
 
@@ -237,7 +302,18 @@ $('#list').addEventListener('click', async e => {
 
 /* ---------- 読み取ったときの合図 ---------- */
 let AC = null;
-function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+function unlockAudio() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC.onstatechange = paintSndHint; }
+    if (AC.state === 'suspended') AC.resume().then(paintSndHint, paintSndHint);
+  } catch (e) { AC = null; }
+  paintSndHint();
+}
+/* 音がオンなのに、まだ鳴らせない（画面に触れていない）ときだけ案内を出す */
+function paintSndHint() {
+  const need = SET.snd && (!AC || AC.state !== 'running');
+  $('#sndHint').hidden = !need;
+}
 /* iPhoneは、画面に一度触れるまで音を出せない。最初に触れたときに音の準備をする */
 document.addEventListener('touchend', () => { if (SET.snd) unlockAudio(); }, { passive: true });
 document.addEventListener('click', () => { if (SET.snd) unlockAudio(); });
@@ -252,7 +328,7 @@ function beep() {
 
 /* 読み取ったら、設定の秒数だけ次の読み取りを休む */
 let pauseUntil = 0, msgT = 0;
-const READY_MSG = 'バーコードを枠に合わせてください';
+const READY_MSG = ''; // 「バーコードを枠に合わせてください」の案内は出さない（本人指定）。数秒待ちやエラーのときだけ文字を出す
 function pauseReading() {
   pauseUntil = Date.now() + SET.gap * 1000;
   clearInterval(msgT);
@@ -474,9 +550,9 @@ $('#torch').addEventListener('click', async () => {
   paintTorch();
 });
 /* 別のアプリに切り替えたらカメラを止め、戻ったら再開（電池の節約） */
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else startCam(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else { startCam(); setTimeout(paintSndHint, 300); } });
 
-paintSet(); paintTorch(); render();
+paintSet(); paintTorch(); render(); paintSndHint();
 startCam();
 </script>
 </body>
