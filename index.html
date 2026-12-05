@@ -5,119 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="JAN読取">
+<meta name="apple-mobile-web-app-title" content="JANリーダー">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>JAN読み取り</title>
+<meta name="theme-color" content="#ffffff">
+<title>JANリーダー</title>
 <style>
-:root{--bg:#f3f8f9;--card:#fff;--ink:#1d2427;--sub:#66737a;--line:#d6e0e3;--ac:#0e6b74;--on:#fff;--ok:#22c55e;--ng:#b3261e}
+:root{--bg:#f2f6f7;--card:#fff;--ink:#1b2326;--sub:#66747a;--line:#dde5e8;--ac:#0e6b74;--ac-soft:#e2f0f1;--on:#fff;--ok:#22c55e;--warn:#c27a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
-button{font:inherit;color:inherit;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* 右上のアイコン：カメラの映像に重ねる（左がライト、一番右が設定） */
+#top{position:absolute;top:0;right:0;z-index:5;display:flex;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0 0}
+.icon{width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff}
+.icon:active{background:rgba(0,0,0,.7)}
+.icon.on{background:#ffd54a;color:#4a3500}
+.icon.off{color:rgba(255,255,255,.45)}
 /* カメラ */
-#camBox{position:relative;flex:none;height:min(32vh,280px);background:#111;overflow:hidden}
+#camBox{position:relative;flex:none;height:calc(min(40vh,340px) + env(safe-area-inset-top));background:#0d1113;overflow:hidden}
 #vid{width:100%;height:100%;object-fit:cover;display:block}
-#frame{position:absolute;left:9%;right:9%;top:50%;height:42%;transform:translateY(-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none;transition:border-color .15s}
-#frame.hit{border-color:var(--ok);box-shadow:0 0 0 999px rgba(34,197,94,.25)}
-#camMsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:5px 12px;border-radius:99px;white-space:nowrap}
-#camStart{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:12px 20px;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-size:16px;font-weight:700}
-#camTools{position:absolute;right:8px;bottom:8px;display:flex;gap:8px}
-#camTools button{border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:7px 12px}
+#frame{position:absolute;left:8%;right:8%;top:50%;height:44%;transform:translateY(-50%);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.32);pointer-events:none}
+#frame::before{content:"";position:absolute;inset:0;border:3px solid rgba(255,255,255,.95);border-radius:14px;transition:border-color .15s}
+#frame::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(255,72,72,.85);box-shadow:0 0 6px rgba(255,72,72,.9)}
+#frame.hit::before{border-color:var(--ok)}
+#frame.hit{box-shadow:0 0 0 999px rgba(34,197,94,.28)}
+#camMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:5px 14px;border-radius:99px;white-space:nowrap}
+#camStart{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:12px 22px;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-size:16px;font-weight:700}
 /* ボタン */
-#acts{flex:none;display:flex;gap:8px;padding:12px 12px 8px}
-#acts button{flex:1;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-size:15px;font-weight:600;padding:11px 4px}
+#acts{flex:none;display:flex;gap:10px;padding:12px 12px 6px}
+#acts button{border-radius:12px;font-size:15px;font-weight:700;padding:12px 6px;display:flex;align-items:center;justify-content:center;gap:6px}
+#acts svg.i{width:20px;height:20px}
+#delAll{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--sub)}
+#copyAll{flex:2;border:0;background:var(--ac);color:var(--on)}
 #acts button:disabled{opacity:.4}
-#count{flex:none;padding:0 16px 6px;color:var(--sub);font-size:13px}
-/* 一覧 */
-#list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-.row{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+#count{flex:none;display:flex;justify-content:space-between;padding:4px 16px 6px;color:var(--sub);font-size:13px}
+/* 一覧（新しいものは下に足す） */
+#list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(16px + env(safe-area-inset-bottom))}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px 10px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .row.new{animation:hl 1.6s ease-out}
-@keyframes hl{from{background:#c9f2d8}to{background:var(--bg)}}
-.row .no{flex:none;width:22px;text-align:right;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
-.row .bc{flex:none;width:22px;height:22px;background:repeating-linear-gradient(90deg,#3b4448 0 3px,transparent 3px 5px,#3b4448 5px 6px,transparent 6px 9px)}
-.row .tx{flex:1;min-width:0}
-.row b{display:block;font-size:21px;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.row small{color:var(--sub);font-size:12.5px;white-space:nowrap}
-.row .ib{flex:none;width:40px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
-.row .ib svg{width:26px;height:26px;stroke:#3b4448;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes hl{from{background:#c9f2d8;border-color:#86d9a5}to{background:var(--card)}}
 .row.again{animation:ag 1.6s ease-out}
-@keyframes ag{from{background:#fde7c4}to{background:var(--bg)}}
+@keyframes ag{from{background:#fde7c4;border-color:#f0c070}to{background:var(--card)}}
+.row .no{flex:none;min-width:22px;height:22px;padding:0 4px;border-radius:99px;background:var(--ac-soft);color:var(--ac);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.row .tx{flex:1;min-width:0}
+.row b{display:block;font-size:21px;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row small{color:var(--sub);font-size:12.5px;white-space:nowrap}
+.row .ib{flex:none;width:42px;height:42px;border:0;border-radius:10px;background:none;display:flex;align-items:center;justify-content:center;color:#3b4448}
+.row .ib:active{background:var(--ac-soft)}
+.empty{text-align:center;color:var(--sub);padding:36px 16px;font-size:14px;line-height:1.8}
 /* 設定 */
-#setBtn{position:absolute;left:8px;bottom:8px;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:7px 12px}
 #setPanel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:8;display:flex;align-items:flex-end}
 #setPanel[hidden]{display:none}
-#setPanel>div{width:100%;background:var(--card);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-#setPanel h2{font-size:16px;margin:0 0 4px}
-#setPanel p{color:var(--sub);font-size:13px;margin:0 0 12px}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{flex:1 0 56px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 0;font-size:15px}
+#setPanel>div{width:100%;max-height:92dvh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
+#setPanel h2{font-size:17px;margin:0 0 14px}
+.sec{padding:12px 0;border-top:1px solid var(--line)}
+.sec h3{font-size:15px;margin:0 0 2px}
+.sec p{color:var(--sub);font-size:12.5px;margin:0 0 10px}
+.seg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.seg button{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 0;font-size:14px}
 .seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
-#setClose{margin-top:16px;width:100%;border:0;border-radius:99px;background:var(--ac);color:var(--on);font-size:16px;font-weight:700;padding:12px}
-.empty{text-align:center;color:var(--sub);padding:28px 16px;font-size:14px}
-/* 入力 */
-#manual{display:flex;gap:8px;padding:12px}
-#manual input{flex:1;min-width:0;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-#manual button{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,28,30,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw;text-align:center}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw p{margin:0}
+.tg{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:99px;background:#c9d2d6;padding:0;transition:background .15s}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.tg.on{background:var(--ac)}
+.tg.on::after{left:23px}
+.btn2{flex:none;border:1.5px solid var(--ac);border-radius:10px;background:var(--card);color:var(--ac);font-size:14px;font-weight:700;padding:8px 14px}
+.btn2:disabled{opacity:.4}
+#setClose{margin-top:12px;width:100%;border:0;border-radius:12px;background:var(--ac);color:var(--on);font-size:16px;font-weight:700;padding:13px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,28,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
+<header id="top">
+  <button class="icon" id="torch" aria-label="ライト"><svg class="i" viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 7z"/><path d="M8 7h8M12 13v2"/></svg></button>
+  <button class="icon" id="setBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 0 0-1 2.5c.9 1.6-.9 3.4-2.4 2.4a1.7 1.7 0 0 0-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1.1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.4 2.4-2.4a1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</header>
 <div id="camBox">
   <video id="vid" playsinline muted autoplay></video>
   <div id="frame"></div>
   <div id="camMsg">バーコードを枠に合わせてください</div>
-  <button id="camStart" hidden>カメラを開始</button>
-  <button id="setBtn">設定</button>
-  <div id="camTools"><button id="torch" hidden>ライト</button><button id="photoBtn">写真で読む</button></div>
+  <button id="camStart" hidden>カメラをオンにする</button>
 </div>
+<div id="acts">
+  <button id="delAll"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>すべて削除</button>
+  <button id="copyAll"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>すべてコピー</button>
+</div>
+<div id="count"><span id="cntL"></span><span id="cntR"></span></div>
+<div id="list"></div>
 <div id="setPanel" hidden><div>
-  <h2>読み取りの間隔</h2>
-  <p>1つ読み取ってから、次のJANコードを読み取るまでの時間です。</p>
-  <div class="seg" id="gapSeg"></div>
+  <h2>設定</h2>
+  <div class="sec">
+    <h3>読み取りの間隔</h3>
+    <p>1つ読み取ってから、次のJANコードを読み取るまでの時間です。</p>
+    <div class="seg" id="gapSeg"></div>
+  </div>
+  <div class="sec sw"><div><h3>カメラ</h3><p>オフにすると読み取りを止めます。オンに戻すと、すぐ読み取りを再開します。</p></div><button class="tg" id="tgCam" aria-label="カメラ"></button></div>
+  <div class="sec sw"><div><h3>振動</h3><p>読み取ったときに振動します。</p></div><button class="tg" id="tgVib" aria-label="振動"></button></div>
+  <div class="sec sw"><div><h3>音</h3><p>読み取ったときに「ピッ」と鳴ります。マナーモード中は鳴りません。</p></div><button class="tg" id="tgSnd" aria-label="音"></button></div>
+  <div class="sec sw"><div><h3>共有</h3><p>読み取ったJANを「,」区切りで、メールやLINEなどに送ります。</p></div><button class="btn2" id="share">共有する</button></div>
   <button id="setClose">閉じる</button>
 </div></div>
-<input id="photo" type="file" accept="image/*" capture="environment" hidden>
-<div id="acts">
-  <button id="delAll">すべて削除</button>
-  <button id="copyAll">すべてコピー</button>
-  <button id="share">共有</button>
-</div>
-<div id="count"></div>
-<div id="list"></div>
 <div id="toast" hidden></div>
 
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
-const stamp = t => { const d = new Date(t); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const stamp = t => { const d = new Date(t); return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 保存できなくても続ける */ } };
 let toastT = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1800); }
 
-/* ---------- 読み取ったJANの一覧（このスマホに保存。新しいものは下に足す） ---------- */
+/* ---------- 設定（このスマホに保存）：間隔は初め1秒、振動はオン、音はオフ ---------- */
+const GAPS = [1, 2, 3, 4, 5, 7, 10];
+const SET = {
+  gap: GAPS.includes(Number(lsGet('readGap'))) ? Number(lsGet('readGap')) : 1,
+  vib: lsGet('vib') !== '0',
+  snd: lsGet('snd') === '1',
+  cam: lsGet('cam') !== '0'
+};
+function paintSet() {
+  $('#gapSeg').innerHTML = GAPS.map(s => `<button data-gap="${s}" class="${s === SET.gap ? 'on' : ''}">${s}秒</button>`).join('');
+  $('#tgVib').classList.toggle('on', SET.vib); $('#tgVib').setAttribute('aria-pressed', SET.vib);
+  $('#tgSnd').classList.toggle('on', SET.snd); $('#tgSnd').setAttribute('aria-pressed', SET.snd);
+  $('#tgCam').classList.toggle('on', SET.cam); $('#tgCam').setAttribute('aria-pressed', SET.cam);
+}
+/* カメラのオン・オフ（このスマホに保存。次に開いたときも同じ状態） */
+function setCam(on) {
+  SET.cam = on; lsSet('cam', on ? '1' : '0'); paintSet();
+  if (on) startCam(); else { stopCam(); showCamOff(); }
+}
+$('#tgCam').addEventListener('click', () => setCam(!SET.cam));
+$('#gapSeg').addEventListener('click', e => { const b = e.target.closest('[data-gap]'); if (!b) return; SET.gap = +b.dataset.gap; lsSet('readGap', String(SET.gap)); paintSet(); });
+$('#tgVib').addEventListener('click', () => { SET.vib = !SET.vib; lsSet('vib', SET.vib ? '1' : '0'); paintSet(); if (SET.vib) buzz(); });
+$('#tgSnd').addEventListener('click', () => { SET.snd = !SET.snd; lsSet('snd', SET.snd ? '1' : '0'); paintSet(); if (SET.snd) { unlockAudio(); beep(); } });
+$('#setBtn').addEventListener('click', () => { paintSet(); $('#setPanel').hidden = false; });
+$('#setClose').addEventListener('click', () => { $('#setPanel').hidden = true; });
+$('#setPanel').addEventListener('click', e => { if (e.target.id === 'setPanel') $('#setPanel').hidden = true; });
+
+/* ---------- 読み取ったJANの一覧（新しいものは下に足す。同じJANは追加しない） ---------- */
 let ITEMS = [];
-try { ITEMS = JSON.parse(localStorage.getItem('janItems') || '[]'); } catch (e) { ITEMS = []; }
-const saveItems = () => { try { localStorage.setItem('janItems', JSON.stringify(ITEMS)); } catch (e) { /* 保存できなくても続ける */ } };
-const ICON_COPY = '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>';
-const ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+try { ITEMS = JSON.parse(lsGet('janItems') || '[]'); } catch (e) { ITEMS = []; }
+const saveItems = () => lsSet('janItems', JSON.stringify(ITEMS));
+const ICON_COPY = '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>';
+const ICON_DEL = '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+const kind = jan => jan.length === 8 ? 'JAN 8桁' : 'JAN 13桁';
 function render(newIndex, againIndex) {
   $('#list').innerHTML = ITEMS.length ? ITEMS.map((x, i) => `<div class="row${i === newIndex ? ' new' : ''}${i === againIndex ? ' again' : ''}" data-row="${i}">
-    <span class="no">${i + 1}</span><span class="bc" aria-hidden="true"></span>
-    <div class="tx"><b>${x.jan}</b><small>${stamp(x.t).slice(5)} | ${x.type}</small></div>
+    <span class="no">${i + 1}</span>
+    <div class="tx"><b>${x.jan}</b><small>${stamp(x.t)}・${kind(x.jan)}</small></div>
     <button class="ib" data-copy="${i}" aria-label="コピー">${ICON_COPY}</button>
     <button class="ib" data-del="${i}" aria-label="削除">${ICON_DEL}</button></div>`).join('')
-    : '<div class="empty">まだ読み取っていません。<br>バーコードをカメラの枠に合わせてください。</div>';
-  $('#list').insertAdjacentHTML('beforeend', '<div id="manual"><input id="manIn" inputmode="numeric" placeholder="手入力（JANコード）" autocomplete="off"><button id="manAdd">追加</button></div>');
-  $('#count').textContent = ITEMS.length ? `${ITEMS.length}件` : '';
-  ['#delAll', '#copyAll', '#share'].forEach(s => { $(s).disabled = !ITEMS.length; });
+    : '<div class="empty">まだ読み取っていません。<br>バーコードを枠に合わせてください。</div>';
+  $('#cntL').textContent = ITEMS.length ? `読み取り ${ITEMS.length}件` : '';
+  $('#cntR').textContent = ITEMS.length ? '新しいものは下に追加されます' : '';
+  ['#delAll', '#copyAll'].forEach(s => { $(s).disabled = !ITEMS.length; });
   if (newIndex != null) { const l = $('#list'); l.scrollTop = l.scrollHeight; }
   if (againIndex != null) { const r = $(`[data-row="${againIndex}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); }
 }
-/* 同じJANコードは追加しない。追加できたら true */
-function addJan(jan, type) {
+function addJan(jan) {
   const at = ITEMS.findIndex(x => x.jan === jan);
   if (at >= 0) { render(null, at); toast(`${jan} は読み取り済みです（${at + 1}番）`); return false; }
-  ITEMS.push({ jan, type: type || (jan.length === 8 ? 'EAN-8' : 'EAN-13'), t: Date.now() });
+  ITEMS.push({ jan, t: Date.now() });
   saveItems(); render(ITEMS.length - 1);
   return true;
 }
@@ -131,15 +185,15 @@ async function copyText(t) {
   }
 }
 /* 発注メモの検索欄にそのまま貼れる形：「,」区切り */
-const allText = () => ITEMS.map(x => x.jan).join(',');
 $('#copyAll').addEventListener('click', async () => {
-  const t = allText(); if (!t) return;
-  toast(await copyText(t) ? `${t.split(',').length}件コピーしました。発注メモの検索欄に貼り付けてください` : 'コピーできませんでした');
+  if (!ITEMS.length) return;
+  toast(await copyText(ITEMS.map(x => x.jan).join(',')) ? `${ITEMS.length}件コピーしました。発注メモの検索欄に貼り付けてください` : 'コピーできませんでした');
 });
 $('#share').addEventListener('click', async () => {
-  const t = allText(); if (!t) return;
+  if (!ITEMS.length) { toast('まだ読み取っていません'); return; }
+  const t = ITEMS.map(x => x.jan).join(',');
   if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) { /* 閉じただけ */ } }
-  else toast(await copyText(t) ? 'コピーしました' : '共有できませんでした');
+  else toast(await copyText(t) ? '共有できないため、コピーしました' : '共有できませんでした');
 });
 $('#delAll').addEventListener('click', () => {
   if (!ITEMS.length || !confirm(`読み取った${ITEMS.length}件をすべて削除しますか？`)) return;
@@ -149,48 +203,35 @@ $('#list').addEventListener('click', async e => {
   const c = e.target.closest('[data-copy]'), d = e.target.closest('[data-del]');
   if (c) { const j = ITEMS[+c.dataset.copy].jan; toast(await copyText(j) ? `${j} をコピーしました` : 'コピーできませんでした'); }
   if (d) { ITEMS.splice(+d.dataset.del, 1); saveItems(); render(); }
-  if (e.target.id === 'manAdd') manualAdd();
 });
-$('#list').addEventListener('keydown', e => { if (e.target.id === 'manIn' && e.key === 'Enter') { e.preventDefault(); manualAdd(); } });
-function manualAdd() {
-  const v = $('#manIn').value.normalize('NFKC').replace(/[^0-9]/g, '');
-  if (!/^\d{8,14}$/.test(v)) { toast('8〜14桁の数字を入れてください'); return; }
-  if (addJan(v, '手入力')) toast(`${v} を追加しました`);
-}
 
-/* ---------- 設定：読み取りの間隔（1つ読んでから次を読むまでの秒数。このスマホに保存） ---------- */
-const GAPS = [1, 2, 3, 4, 5, 7, 10];
-let GAP = Number(localStorage.getItem('readGap')) || 1;
-if (!GAPS.includes(GAP)) GAP = 1;
-function paintGap() { $('#gapSeg').innerHTML = GAPS.map(s => `<button data-gap="${s}" class="${s === GAP ? 'on' : ''}">${s}秒</button>`).join(''); $('#setBtn').textContent = `設定（間隔${GAP}秒）`; }
-$('#gapSeg').addEventListener('click', e => {
-  const b = e.target.closest('[data-gap]'); if (!b) return;
-  GAP = +b.dataset.gap; try { localStorage.setItem('readGap', String(GAP)); } catch (_) { /* 無視 */ }
-  paintGap();
-});
-$('#setBtn').addEventListener('click', () => { paintGap(); $('#setPanel').hidden = false; });
-$('#setClose').addEventListener('click', () => { $('#setPanel').hidden = true; });
-$('#setPanel').addEventListener('click', e => { if (e.target.id === 'setPanel') $('#setPanel').hidden = true; });
-paintGap();
-
-/* ---------- 読み取ったときの合図（音・枠の色・振動） ---------- */
+/* ---------- 読み取ったときの合図 ---------- */
 let AC = null;
 function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
-document.addEventListener('touchend', unlockAudio, { passive: true });
-document.addEventListener('click', unlockAudio);
+document.addEventListener('touchend', () => { if (SET.snd) unlockAudio(); }, { passive: true });
 function beep() {
   try {
     if (!AC) return;
     const o = AC.createOscillator(), g = AC.createGain();
-    o.type = 'sine'; o.frequency.value = 1800; g.gain.value = 0.15;
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.09);
+    o.type = 'square'; o.frequency.value = 2400; g.gain.value = 0.08;
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.08);
   } catch (e) { /* 音が出なくても続ける */ }
 }
+/* 振動：Androidは vibrate。iPhoneは vibrate が無いので、iOS 18以降のSafariでスイッチを切り替えたときの「コツッ」という触感を使う */
+function buzz() {
+  try { if (navigator.vibrate && navigator.vibrate(80)) return; } catch (e) { /* 次の方法へ */ }
+  try {
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+    l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
+  } catch (e) { /* 振動できなくても続ける */ }
+}
+
 /* 読み取ったら、設定の秒数だけ次の読み取りを休む */
 let pauseUntil = 0, msgT = 0;
 const READY_MSG = 'バーコードを枠に合わせてください';
 function pauseReading() {
-  pauseUntil = Date.now() + GAP * 1000;
+  pauseUntil = Date.now() + SET.gap * 1000;
   clearInterval(msgT);
   const tick = () => {
     const left = Math.ceil((pauseUntil - Date.now()) / 1000);
@@ -199,17 +240,23 @@ function pauseReading() {
   };
   tick(); msgT = setInterval(tick, 200);
 }
-function got(code, type) {
-  const added = addJan(code, type);
-  if (added) {
-    beep(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) { /* 無視 */ }
+function got(code) {
+  if (addJan(code)) {
+    if (SET.vib) buzz();
+    if (SET.snd) beep();
     const f = $('#frame'); f.classList.add('hit'); setTimeout(() => f.classList.remove('hit'), 450);
     toast(code);
   }
   pauseReading();
 }
 
-/* ---------- EAN-13の読み取り（JAN検索アプリと同じ自前の読み取り。外部ライブラリなし） ---------- */
+/* ---------- JAN（EAN-13・EAN-8）の読み取り。外部ライブラリなし ----------
+   精度を上げる工夫：
+   ・枠の部分だけを、カメラの元の細かさのまま切り出して読む
+   ・1本の線でなく、上下3本の平均で読む（ざらつきに強い）
+   ・枠の中を18本の線で読む
+   ・バーコードの前後に余白があることを確かめる（読み違い防止）
+   ・2本以上の線で同じ数字になったとき、または続けて2回同じ数字になったときだけ採用（読み違い防止） */
 const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
 const EAN_R = EAN_L.map(s => s.replace(/[01]/g, c => c === '0' ? '1' : '0'));
 const EAN_G = EAN_R.map(s => [...s].reverse().join(''));
@@ -217,19 +264,24 @@ const EAN_P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','L
 const bitsToRuns = b => { const r = []; let c = b[0], n = 0; for (const x of b) { if (x === c) n++; else { r.push(n); c = x; n = 1; } } r.push(n); return r; };
 const CAND = { L: EAN_L.map(bitsToRuns), G: EAN_G.map(bitsToRuns), R: EAN_R.map(bitsToRuns) };
 function matchDigit(w, types) {
-  const tot = w[0] + w[1] + w[2] + w[3], sc = 7 / tot, x = [w[0] + w[1], w[1] + w[2], w[2] + w[3]]; let best = null;
+  const tot = w[0] + w[1] + w[2] + w[3]; if (!(tot > 0)) return null;
+  const sc = 7 / tot, x = [w[0] + w[1], w[1] + w[2], w[2] + w[3]]; let best = null, second = 1e9;
   for (const t of types) for (let d = 0; d < 10; d++) {
     const c = CAND[t][d];
     let e = Math.abs(x[0] * sc - (c[0] + c[1])) + Math.abs(x[1] * sc - (c[1] + c[2])) + Math.abs(x[2] * sc - (c[2] + c[3]));
     for (let i = 0; i < 4; i++) e += 0.5 * Math.abs(w[i] * sc - c[i]);
-    if (!best || e < best.e) best = { d, t, e };
+    if (!best || e < best.e) { if (best) second = Math.min(second, best.e); best = { d, t, e }; } else if (e < second) second = e;
   }
   return best && best.e < 2.6 ? best : null;
 }
-function decodeRuns(r) {
+function guardOk(r, p, u) { for (let i = 0; i < 3; i++) if (Math.abs(r[p + i] - u) > u * 0.7) return false; return true; }
+/* r：黒から始まる幅の並び。before/after：前後の白い余白の幅（無ければ -1） */
+function decode13(r, before, after) {
   if (r.length < 59) return null;
   const u = (r[0] + r[1] + r[2]) / 3; if (u < 1) return null;
-  for (let i = 0; i < 3; i++) if (Math.abs(r[i] - u) > u * 0.7) return null;
+  if (!guardOk(r, 0, u) || !guardOk(r, 56, u)) return null;
+  if (before >= 0 && before < u * 3) return null;
+  if (after >= 0 && after < u * 3) return null;
   let p = 3, par = ''; const digs = [];
   for (let k = 0; k < 6; k++) { const m = matchDigit(r.slice(p, p + 4), ['L', 'G']); if (!m) return null; digs.push(m.d); par += m.t; p += 4; }
   const f = EAN_P.indexOf(par); if (f < 0) return null;
@@ -239,11 +291,38 @@ function decodeRuns(r) {
   if ((10 - s % 10) % 10 !== all[12]) return null;
   return all.join('');
 }
+function decode8(r, before, after) {
+  if (r.length < 43) return null;
+  const u = (r[0] + r[1] + r[2]) / 3; if (u < 1) return null;
+  if (!guardOk(r, 0, u) || !guardOk(r, 40, u)) return null;
+  if (before < u * 5 || after < u * 5) return null; // 8桁は、13桁の一部を読み違えないよう前後の余白を必ず確かめる
+  let p = 3; const digs = [];
+  for (let k = 0; k < 4; k++) { const m = matchDigit(r.slice(p, p + 4), ['L']); if (!m) return null; digs.push(m.d); p += 4; }
+  p += 5;
+  for (let k = 0; k < 4; k++) { const m = matchDigit(r.slice(p, p + 4), ['R']); if (!m) return null; digs.push(m.d); p += 4; }
+  let s = 0; for (let i = 0; i < 7; i++) s += digs[i] * (i % 2 ? 1 : 3);
+  if ((10 - s % 10) % 10 !== digs[7]) return null;
+  return digs.join('');
+}
+/* 1本の線を読む。まずそのまま、だめなら輪郭をくっきりさせて（ピンぼけ対策）読み直す */
 function decodeRow(lum) {
   const n = lum.length, sm = new Float32Array(n);
   for (let i = 0; i < n; i++) sm[i] = (lum[Math.max(0, i - 1)] + lum[i] * 2 + lum[Math.min(n - 1, i + 1)]) / 4;
-  const sorted = Float32Array.from(sm).sort(); const lo = sorted[Math.floor(n * .08)], hi = sorted[Math.floor(n * .92)];
-  if (hi - lo < 40) return null; const thr = (lo + hi) / 2;
+  const c = decodeSig(sm); if (c) return c;
+  for (const [r, k] of [[2, 1.6], [4, 2.4]]) {
+    const sh = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0, m = 0; for (let j = Math.max(0, i - r); j <= Math.min(n - 1, i + r); j++) { s += lum[j]; m++; }
+      sh[i] = lum[i] + k * (lum[i] - s / m);
+    }
+    const c2 = decodeSig(sh); if (c2) return c2;
+  }
+  return null;
+}
+function decodeSig(sm) {
+  const n = sm.length;
+  const sorted = Float32Array.from(sm).sort(); const lo = sorted[Math.floor(n * .06)], hi = sorted[Math.floor(n * .94)];
+  if (hi - lo < 30) return null; const thr = (lo + hi) / 2;
   const W = Math.max(24, Math.round(n / 14)), th = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     let mn = 1e9, mx = -1e9; const s0 = Math.max(0, i - W), s1 = Math.min(n - 1, i + W);
@@ -256,104 +335,126 @@ function decodeRow(lum) {
     if (b !== cur) { const d0 = sm[i - 1] - th[i - 1], d1 = sm[i] - th[i]; const pos = i - 1 + (d0 - d1 === 0 ? 0.5 : d0 / (d0 - d1)); runs.push(pos - last); last = pos; cur = b; }
   }
   runs.push(n - last);
-  for (const rv of [runs, [...runs].reverse()]) {
-    const fb = rv === runs ? firstBlack : ((runs.length % 2 === 1) ? firstBlack : !firstBlack);
-    for (let i = fb ? 0 : 1; i + 59 <= rv.length; i += 2) { const c = decodeRuns(rv.slice(i, i + 59)); if (c) return c; }
+  const lastBlack = (runs.length % 2 === 1) ? firstBlack : !firstBlack;
+  for (const [rv, fb] of [[runs, firstBlack], [[...runs].reverse(), lastBlack]]) {
+    for (let i = fb ? 0 : 1; i + 43 <= rv.length; i += 2) {
+      const before = i > 0 ? rv[i - 1] : -1;
+      if (i + 59 <= rv.length) { const c = decode13(rv.slice(i, i + 59), before, i + 59 < rv.length ? rv[i + 59] : -1); if (c) return c; }
+      const c8 = decode8(rv.slice(i, i + 43), before, i + 43 < rv.length ? rv[i + 43] : -1); if (c8) return c8;
+    }
   }
   return null;
 }
-function decodeImage(data, w, h, dense) {
-  const ys = [];
-  if (dense) { for (let i = 0; i < 70; i++) ys.push(Math.floor(h * (0.08 + 0.84 * ((i * 37 % 70) / 70)))); }
-  else for (const fy of [.5, .42, .58, .35, .65, .3, .7, .45, .55, .4, .6]) ys.push(Math.floor(h * fy));
-  const lum = new Float32Array(w);
-  for (const y of ys) {
-    for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; lum[x] = data[o] * .3 + data[o + 1] * .59 + data[o + 2] * .11; }
-    const c = decodeRow(lum); if (c) return c;
+/* 画像の中の数本の横線を読み、見つかった数字と回数を返す */
+function scanImage(data, w, h, lines) {
+  const found = {}, lum = new Float32Array(w), st = w * 4;
+  for (let k = 0; k < lines; k++) {
+    const y = Math.min(h - 3, Math.max(2, Math.floor(h * (0.06 + 0.88 * (k + 0.5) / lines))));
+    for (let x = 0; x < w; x++) {
+      const o = y * st + x * 4, a = o - st * 2, b = o + st * 2;
+      lum[x] = (data[o] * .3 + data[o + 1] * .59 + data[o + 2] * .11) * 2 + (data[a] * .3 + data[a + 1] * .59 + data[a + 2] * .11) + (data[b] * .3 + data[b + 1] * .59 + data[b + 2] * .11);
+    }
+    for (let x = 0; x < w; x++) lum[x] /= 4;
+    const c = decodeRow(lum); if (c) found[c] = (found[c] || 0) + 1;
   }
-  return null;
+  return found;
 }
 
 /* ---------- カメラ（画面を開いている間は読み続ける） ---------- */
 const vid = $('#vid');
-let stream = null, timer = 0, det = null, starting = false;
+let stream = null, timer = 0, det = null, starting = false, pend = { code: '', at: 0 };
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
 function stopCam() {
   clearTimeout(timer); timer = 0;
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  vid.srcObject = null;
+  vid.srcObject = null; torchOn = false; paintTorch();
+}
+async function openStream() {
+  const tries = [
+    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }, audio: false },
+    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false },
+    { video: true, audio: false }
+  ];
+  let err = null;
+  for (const c of tries) { try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { err = e; if (e && e.name === 'NotAllowedError') break; } }
+  throw err;
+}
+function showCamOff() {
+  clearInterval(msgT);
+  $('#camStart').hidden = false; $('#frame').hidden = true;
+  $('#camMsg').textContent = 'カメラはオフです';
 }
 async function startCam() {
+  if (!SET.cam) { showCamOff(); return; }
   if (stream || starting) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#camMsg').textContent = 'このブラウザではカメラを使えません。「写真で読む」を使ってください'; return; }
+  $('#frame').hidden = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#camMsg').textContent = 'このブラウザではカメラを使えません'; return; }
   starting = true;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
-  } catch (e) {
-    starting = false;
-    $('#camStart').hidden = false;
+  try { stream = await openStream(); }
+  catch (e) {
+    starting = false; $('#camStart').hidden = false;
     $('#camMsg').textContent = 'カメラを起動できませんでした（' + (e && e.name || 'エラー') + '）';
     return;
   }
   starting = false;
-  $('#camStart').hidden = true; $('#camMsg').textContent = 'バーコードを枠に合わせてください';
+  $('#camStart').hidden = true; $('#camMsg').textContent = READY_MSG;
   vid.srcObject = stream; await vid.play().catch(() => {});
   const tr = stream.getVideoTracks()[0];
-  try { $('#torch').hidden = !(tr.getCapabilities && tr.getCapabilities().torch); } catch (e) { $('#torch').hidden = true; }
+  try { const cap = tr.getCapabilities ? tr.getCapabilities() : {}; torchOK = !!cap.torch; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) { torchOK = false; }
+  paintTorch();
   det = null;
   if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['ean_13', 'ean_8'] }); } catch (e) { det = null; } }
   loop();
+}
+/* 枠の部分が、カメラの映像のどこに当たるかを計算して、その部分だけを切り出す */
+function frameCrop() {
+  const vw = vid.videoWidth, vh = vid.videoHeight, box = $('#camBox').getBoundingClientRect(), fr = $('#frame').getBoundingClientRect();
+  const s = Math.max(box.width / vw, box.height / vh), ox = (box.width - vw * s) / 2, oy = (box.height - vh * s) / 2;
+  let x0 = (fr.left - box.left - ox) / s, x1 = (fr.right - box.left - ox) / s, y0 = (fr.top - box.top - oy) / s, y1 = (fr.bottom - box.top - oy) / s;
+  const mx = (x1 - x0) * 0.06; x0 = Math.max(0, x0 - mx); x1 = Math.min(vw, x1 + mx); y0 = Math.max(0, y0); y1 = Math.min(vh, y1);
+  return { x: Math.round(x0), y: Math.round(y0), w: Math.max(1, Math.round(x1 - x0)), h: Math.max(1, Math.round(y1 - y0)) };
+}
+function accept(found) {
+  const now = Date.now(); let best = '', cnt = 0;
+  for (const c in found) if (found[c] > cnt) { best = c; cnt = found[c]; }
+  if (!best) return null;
+  if (cnt >= 2) { pend = { code: '', at: 0 }; return best; }
+  if (pend.code === best && now - pend.at < 900) { pend = { code: '', at: 0 }; return best; }
+  pend = { code: best, at: now };
+  return null;
 }
 async function loop() {
   if (!stream) return;
   try {
     if (vid.videoWidth && Date.now() >= pauseUntil && $('#setPanel').hidden) {
-      let code = null, type = 'EAN-13';
-      if (det) { const r = await det.detect(vid); if (r.length) { code = r[0].rawValue; type = r[0].format === 'ean_8' ? 'EAN-8' : 'EAN-13'; } }
+      let code = null;
+      if (det) { const r = await det.detect(vid); if (r.length) code = r[0].rawValue; }
       if (!code) {
-        const w = Math.min(1280, vid.videoWidth), h = Math.round(vid.videoHeight * w / vid.videoWidth);
-        cv.width = w; cv.height = h; cx.drawImage(vid, 0, 0, w, h);
-        code = decodeImage(cx.getImageData(0, 0, w, h).data, w, h);
+        const c = frameCrop();
+        const sc = c.w > 1600 ? 1600 / c.w : 1, w = Math.round(c.w * sc), h = Math.round(c.h * sc);
+        cv.width = w; cv.height = h; cx.drawImage(vid, c.x, c.y, c.w, c.h, 0, 0, w, h);
+        code = accept(scanImage(cx.getImageData(0, 0, w, h).data, w, h, 18));
       }
-      if (code) got(code, type);
+      if (code) got(code);
     }
   } catch (e) { /* 1コマ読めなくても続ける */ }
-  timer = setTimeout(loop, 120);
+  timer = setTimeout(loop, 60);
 }
-$('#camStart').addEventListener('click', startCam);
-let torchOn = false;
+$('#camStart').addEventListener('click', () => { if (!SET.cam) setCam(true); else startCam(); });
+
+/* ---------- ライト（使える端末だけ。使えないときは薄く表示） ---------- */
+let torchOK = false, torchOn = false;
+function paintTorch() { $('#torch').classList.toggle('off', !torchOK); $('#torch').classList.toggle('on', torchOn); }
 $('#torch').addEventListener('click', async () => {
-  if (!stream) return;
+  if (!stream || !torchOK) { toast('この端末のブラウザではライトを使えません'); return; }
   torchOn = !torchOn;
-  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) { toast('ライトを使えません'); }
+  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (e) { torchOn = false; toast('ライトを使えません'); }
+  paintTorch();
 });
 /* 別のアプリに切り替えたらカメラを止め、戻ったら再開（電池の節約） */
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else startCam(); });
 
-/* ---------- 写真で読む（カメラが起動できないとき） ---------- */
-$('#photoBtn').addEventListener('click', () => $('#photo').click());
-$('#photo').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let code = null;
-  try {
-    const bm = await createImageBitmap(f);
-    for (const W of [1600, 1000, 2200]) {
-      if (code) break;
-      for (const rot of [0, 1]) {
-        const sw = Math.min(W, bm.width), sh = Math.round(bm.height * sw / bm.width);
-        const c2 = document.createElement('canvas'), x2 = c2.getContext('2d', { willReadFrequently: true });
-        if (!rot) { c2.width = sw; c2.height = sh; x2.drawImage(bm, 0, 0, sw, sh); }
-        else { c2.width = sh; c2.height = sw; x2.translate(sh, 0); x2.rotate(Math.PI / 2); x2.drawImage(bm, 0, 0, sw, sh); }
-        code = decodeImage(x2.getImageData(0, 0, c2.width, c2.height).data, c2.width, c2.height, true);
-        if (code) break;
-      }
-    }
-  } catch (err) { code = null; }
-  if (code) got(code, 'EAN-13');
-  else toast('読み取れませんでした。バーコードを大きく写して撮り直してください');
-});
-
-render();
+paintSet(); paintTorch(); render();
 startCam();
 </script>
 </body>
