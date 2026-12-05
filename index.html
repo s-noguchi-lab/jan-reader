@@ -13,19 +13,19 @@
 <title>JANリーダー</title>
 <script>try{var t=localStorage.getItem('theme');if(t&&t!=='std')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
-:root{--bg:#f2f6f7;--card:#fff;--ink:#1b2326;--sub:#66747a;--line:#dde5e8;--ac:#0e6b74;--ac-soft:#e2f0f1;--on:#fff;--ok:#22c55e;--warn:#c27a00}
-/* デザイン（発注メモと同じ12種類。色だけを切り替える。カメラの部分は読み取りやすさのため暗いまま） */
-[data-theme="minimal"]{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--ac:#0071e3;--ac-soft:#e6f1ff}
-[data-theme="wafu"]{--bg:#f4efe4;--card:#fffdf7;--ink:#2b2620;--sub:#7a6f60;--line:#d9cfbb;--ac:#1f3a5f;--ac-soft:#e3eaf3}
-[data-theme="sakura"]{--bg:#fdf4f6;--ink:#4a2a33;--sub:#9a6b77;--line:#f1d3dc;--ac:#b84c70;--ac-soft:#fbe3ea}
-[data-theme="yozakura"]{--bg:#1d1a2e;--card:#26213a;--ink:#f3eaf0;--sub:#b9a9c6;--line:#3a3256;--ac:#f0a6bd;--on:#2a1420;--ac-soft:#3a2a40}
-[data-theme="aizome"]{--bg:#eef2f7;--ink:#14243c;--sub:#5b6b82;--line:#cdd7e5;--ac:#1d3557;--ac-soft:#e1e8f2}
-[data-theme="matcha"]{--bg:#f2f1e6;--card:#fffdf4;--ink:#2f3a22;--sub:#6b7358;--line:#dcdcc6;--ac:#557532;--ac-soft:#e8eedb}
-[data-theme="momiji"]{--bg:#fbf3ea;--ink:#3d2016;--sub:#8a6252;--line:#ecd6c4;--ac:#b0461f;--ac-soft:#f7e3d6}
-[data-theme="lavender"]{--bg:#f6f3fc;--ink:#33294f;--sub:#6b6286;--line:#e3dcf3;--ac:#6f5daa;--ac-soft:#ece7f8}
-[data-theme="marine"]{--bg:#eef7fb;--ink:#0b3b52;--sub:#5a7f90;--line:#cfe5ef;--ac:#0b6e99;--ac-soft:#dff0f7}
-[data-theme="glass"]{--bg:#dfe8fb;--card:rgba(255,255,255,.72);--ink:#22304d;--sub:#56658a;--line:rgba(34,48,77,.13);--ac:#3a67d0;--ac-soft:#e3ebfd}
-[data-theme="as400"]{--bg:#050805;--card:#050805;--ink:#33ff66;--sub:#1fbf4d;--line:#1d5c2c;--ac:#33ff66;--on:#050805;--ac-soft:#0d2a14}
+:root{--bg:#f2f6f7;--card:#fff;--ink:#1b2326;--sub:#66747a;--line:#dde5e8;--ac:#0e6b74;--ac-soft:#e2f0f1;--on:#fff;--ok:#22c55e;--warn:#c27a00;--hit:#2dd4bf;--hit-glow:rgba(45,212,191,.3);--hit-soft:#d5f5ef}
+/* デザイン（発注メモと同じ12種類。色と、読み取ったときの光の色（--hit）を切り替える。カメラの部分は読み取りやすさのため暗いまま） */
+[data-theme="minimal"]{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#e5e5ea;--ac:#0071e3;--ac-soft:#e6f1ff;--hit:#3b9cff;--hit-glow:rgba(59,156,255,.3);--hit-soft:#dceeff}
+[data-theme="wafu"]{--bg:#f4efe4;--card:#fffdf7;--ink:#2b2620;--sub:#7a6f60;--line:#d9cfbb;--ac:#1f3a5f;--ac-soft:#e3eaf3;--hit:#8fb3e0;--hit-glow:rgba(143,179,224,.32);--hit-soft:#e1eaf5}
+[data-theme="sakura"]{--bg:#fdf4f6;--ink:#4a2a33;--sub:#9a6b77;--line:#f1d3dc;--ac:#b84c70;--ac-soft:#fbe3ea;--hit:#f48fb1;--hit-glow:rgba(244,143,177,.32);--hit-soft:#fde1ea}
+[data-theme="yozakura"]{--bg:#1d1a2e;--card:#26213a;--ink:#f3eaf0;--sub:#b9a9c6;--line:#3a3256;--ac:#f0a6bd;--on:#2a1420;--ac-soft:#3a2a40;--hit:#f0a6bd;--hit-glow:rgba(240,166,189,.32);--hit-soft:#4a3350}
+[data-theme="aizome"]{--bg:#eef2f7;--ink:#14243c;--sub:#5b6b82;--line:#cdd7e5;--ac:#1d3557;--ac-soft:#e1e8f2;--hit:#7aa6e0;--hit-glow:rgba(122,166,224,.32);--hit-soft:#dde7f5}
+[data-theme="matcha"]{--bg:#f2f1e6;--card:#fffdf4;--ink:#2f3a22;--sub:#6b7358;--line:#dcdcc6;--ac:#557532;--ac-soft:#e8eedb;--hit:#a5d46a;--hit-glow:rgba(165,212,106,.32);--hit-soft:#e6f2d6}
+[data-theme="momiji"]{--bg:#fbf3ea;--ink:#3d2016;--sub:#8a6252;--line:#ecd6c4;--ac:#b0461f;--ac-soft:#f7e3d6;--hit:#ff9a4d;--hit-glow:rgba(255,154,77,.32);--hit-soft:#fde4cf}
+[data-theme="lavender"]{--bg:#f6f3fc;--ink:#33294f;--sub:#6b6286;--line:#e3dcf3;--ac:#6f5daa;--ac-soft:#ece7f8;--hit:#b9a3e6;--hit-glow:rgba(185,163,230,.32);--hit-soft:#ece5f8}
+[data-theme="marine"]{--bg:#eef7fb;--ink:#0b3b52;--sub:#5a7f90;--line:#cfe5ef;--ac:#0b6e99;--ac-soft:#dff0f7;--hit:#4fc3f7;--hit-glow:rgba(79,195,247,.32);--hit-soft:#d9f1fc}
+[data-theme="glass"]{--bg:#dfe8fb;--card:rgba(255,255,255,.72);--ink:#22304d;--sub:#56658a;--line:rgba(34,48,77,.13);--ac:#3a67d0;--ac-soft:#e3ebfd;--hit:#7aa2ff;--hit-glow:rgba(122,162,255,.32);--hit-soft:#e0e9ff}
+[data-theme="as400"]{--bg:#050805;--card:#050805;--ink:#33ff66;--sub:#1fbf4d;--line:#1d5c2c;--ac:#33ff66;--on:#050805;--ac-soft:#0d2a14;--hit:#b6ff3b;--hit-glow:rgba(182,255,59,.25);--hit-soft:#1d3a10}
 [data-theme="as400"] body{font-family:"SFMono-Regular",Menlo,"Osaka-Mono","MS Gothic",monospace}
 [data-theme="as400"] *{font-weight:400!important}
 /* 設定のデザイン（普段は畳んでおき、押すと開く） */
@@ -57,8 +57,8 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #frame{position:absolute;left:8%;right:8%;top:50%;height:44%;transform:translateY(-50%);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.32);pointer-events:none}
 #frame::before{content:"";position:absolute;inset:0;border:3px solid rgba(255,255,255,.95);border-radius:14px;transition:border-color .15s}
 #frame::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(255,72,72,.85);box-shadow:0 0 6px rgba(255,72,72,.9)}
-#frame.hit::before{border-color:var(--ok)}
-#frame.hit{box-shadow:0 0 0 999px rgba(34,197,94,.28)}
+#frame.hit::before{border-color:var(--hit)}
+#frame.hit{box-shadow:0 0 0 999px var(--hit-glow)}
 #camMsg:empty{display:none}
 #camMsg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:5px 14px;border-radius:99px;white-space:nowrap}
 /* 音の案内：まだ画面に触れていないとき、カメラの左上（ライト・設定と同じ高さ）に出す */
@@ -78,7 +78,7 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 #list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(16px + env(safe-area-inset-bottom))}
 .row{display:flex;align-items:center;gap:10px;padding:10px 4px 10px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .row.new{animation:hl 1.6s ease-out}
-@keyframes hl{from{background:#c9f2d8;border-color:#86d9a5}to{background:var(--card)}}
+@keyframes hl{from{background:var(--hit-soft);border-color:var(--hit)}to{background:var(--card)}}
 .row.again{animation:ag 1.6s ease-out}
 @keyframes ag{from{background:#fde7c4;border-color:#f0c070}to{background:var(--card)}}
 .row .no{flex:none;min-width:22px;height:22px;padding:0 4px;border-radius:99px;background:var(--ac-soft);color:var(--ac);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
